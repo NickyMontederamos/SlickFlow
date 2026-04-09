@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <a href="{{ url_for('workflows') }}" class="back-link">← Workflows</a>
+        <h1>{{ workflow['title'] }}</h1>
+        <p class="subtitle">{{ workflow['description'] }}</p>
+    </div>
+    <div>
+        <span class="badge badge-{{ workflow['priority'].lower() }}">{{ workflow['priority'] }}</span>
+        <span class="badge badge-{{ workflow['status'].lower() }}">{{ workflow['status'] }}</span>
+    </div>
+</div>
+
+<div class="section-card">
+    <div class="section-header">
+        <h3>Tasks ({{ tasks|length }})</h3>
+    </div>
+
+    <!-- Add Task Form -->
+    <div class="add-task-form">
+        <h4>Add New Task</h4>
+        <form method="POST" action="{{ url_for('new_task') }}">
+            <input type="hidden" name="workflow_id" value="{{ workflow['id'] }}">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Task Title</label>
+                    <input type="text" name="title" required placeholder="Task name">
+                </div>
+                <div class="form-group">
+                    <label>Assign To</label>
+                    <select name="assigned_to" required>
+                        {% for u in users %}
+                        <option value="{{ u['id'] }}">{{ u['full_name'] }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Due Date</label>
+                    <input type="date" name="due_date" required>
+                </div>
+                <div class="form-group">
+                    <label>Priority</label>
+                    <select name="priority">
+                        <option>Low</option>
+                        <option selected>Medium</option>
+                        <option>High</option>
+                        <option>Critical</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Notes</label>
+                <input type="text" name="notes" placeholder="Optional notes">
+            </div>
+            <button type="submit" class="btn btn-primary">Add Task</button>
+        </form>
+    </div>
+
+    <!-- Task List -->
+    <table class="table">
+        <thead>
+            <tr><th>Task</th><th>Assignee</th><th>Due Date</th><th>Priority</th><th>Status</th><th>Update</th></tr>
+        </thead>
+        <tbody>
+        {% for t in tasks %}
+        <tr>
+            <td>
+                <strong>{{ t['title'] }}</strong>
+                {% if t['notes'] %}<br><small class="text-muted">{{ t['notes'] }}</small>{% endif %}
+            </td>
+            <td>{{ t['assignee'] }}</td>
+            <td>{{ t['due_date'] }}</td>
+            <td><span class="badge badge-{{ t['priority'].lower() }}">{{ t['priority'] }}</span></td>
+            <td><span class="badge badge-{{ t['status'].lower().replace(' ','-') }}">{{ t['status'] }}</span></td>
+            <td>
+                <form method="POST" action="{{ url_for('update_task', tid=t['id']) }}">
+                    <select name="status" onchange="this.form.submit()">
+                        <option {% if t['status']=='Open' %}selected{% endif %}>Open</option>
+                        <option {% if t['status']=='In Progress' %}selected{% endif %}>In Progress</option>
+                        <option {% if t['status']=='Done' %}selected{% endif %}>Done</option>
+                        <option {% if t['status']=='Blocked' %}selected{% endif %}>Blocked</option>
+                    </select>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="empty-state">No tasks yet.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

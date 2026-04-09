@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-header"><h1>All Tasks</h1></div>
+<div class="section-card">
+    <table class="table">
+        <thead>
+            <tr><th>Task</th><th>Workflow</th><th>Assignee</th><th>Due Date</th><th>Priority</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+        {% for t in tasks %}
+        <tr>
+            <td>{{ t['title'] }}</td>
+            <td>{{ t['workflow'] }}</td>
+            <td>{{ t['assignee'] }}</td>
+            <td>{{ t['due_date'] }}</td>
+            <td><span class="badge badge-{{ t['priority'].lower() }}">{{ t['priority'] }}</span></td>
+            <td><span class="badge badge-{{ t['status'].lower().replace(' ','-') }}">{{ t['status'] }}</span></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="empty-state">No tasks found.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

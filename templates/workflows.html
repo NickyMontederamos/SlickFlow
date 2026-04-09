@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-header">
+    <h1>Workflows</h1>
+    <a href="{{ url_for('new_workflow') }}" class="btn btn-primary">+ New Workflow</a>
+</div>
+
+<div class="workflow-grid">
+{% for wf in workflows %}
+<div class="workflow-card priority-{{ wf['priority'].lower() }}">
+    <div class="wf-header">
+        <span class="badge badge-{{ wf['priority'].lower() }}">{{ wf['priority'] }}</span>
+        <span class="badge badge-{{ wf['status'].lower() }}">{{ wf['status'] }}</span>
+    </div>
+    <h3>{{ wf['title'] }}</h3>
+    <p>{{ wf['description'] }}</p>
+    <div class="wf-footer">
+        <span>👤 {{ wf['creator'] }}</span>
+        <a href="{{ url_for('view_workflow', wid=wf['id']) }}" class="btn btn-sm">Open →</a>
+    </div>
+</div>
+{% else %}
+<div class="empty-state">No workflows yet. <a href="{{ url_for('new_workflow') }}">Create one!</a></div>
+{% endfor %}
+</div>
+{% endblock %}
